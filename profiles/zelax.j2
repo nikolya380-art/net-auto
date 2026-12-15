@@ -1,0 +1,8 @@
+configure
+{% for v in vlans %}vlan {{ v.id }} name {{ v.name }}
+{% endfor %}snmp community {{ snmp.community_ro }} read-only
+snmp trap-receiver {{ snmp.trap_server }} community {{ snmp.community_ro }}
+snmp syslocation {{ snmp.location }}
+snmp syscontact {{ snmp.contact }}
+commit
+save config

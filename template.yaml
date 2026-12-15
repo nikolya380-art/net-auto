@@ -1,0 +1,15 @@
+# Единый шаблон сетевых настроек NET-AUTO (MVP v0.1)
+vlans:
+  - id: 10
+    name: USERS_ACCESS
+  - id: 20
+    name: MANAGEMENT
+  - id: 30
+    name: VOIP_VOICE
+
+snmp:
+  community_ro: "vish_rut_mon_ro"
+  version: "v2c"
+  trap_server: "10.20.0.100"
+  location: "RUT-MIIT_Lab_Rack_1"
+  contact: "netops@rut-miit.ru"

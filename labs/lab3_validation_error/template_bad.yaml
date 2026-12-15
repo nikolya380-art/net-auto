@@ -1,0 +1,13 @@
+# Лаба 3: Шаблон с намеренной ошибкой (проверка FMEA-валидации)
+vlans:
+  - id: 5000
+    name: BAD VLAN NAME
+  - id: 10
+    name: USERS
+
+snmp:
+  community_ro: "public"
+  version: "v2c"
+  trap_server: "999.10.0.1"
+  location: "Test"
+  contact: "admin@test.ru"

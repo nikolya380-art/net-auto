@@ -1,0 +1,11 @@
+system-view
+{% for v in vlans %}vlan {{ v.id }}
+ description {{ v.name }}
+ quit
+{% endfor %}snmp-agent
+snmp-agent community read {{ snmp.community_ro }}
+snmp-agent sys-info version v2c
+snmp-agent target-host trap address udp-domain {{ snmp.trap_server }} params securityname {{ snmp.community_ro }}
+snmp-agent sys-info location {{ snmp.location }}
+quit
+save force

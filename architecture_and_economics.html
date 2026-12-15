@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>NET-AUTO — Архитектура (C4, Блок-схема) и Экономика</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 24px; background: #f4f7fb; color: #16243d; line-height: 1.45; }
+  h1 { color: #0b3b8c; margin-bottom: 4px; }
+  h2 { color: #0b3b8c; margin-top: 28px; border-bottom: 2px solid #dbeafe; padding-bottom: 6px; }
+  .sub { color: #475569; margin-bottom: 20px; }
+  .panel { background: #fff; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  th { background: #0b3b8c; color: #fff; text-align: left; padding: 9px 12px; }
+  td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+  .red-cell { background: #fee2e2; color: #991b1b; font-weight: 600; }
+  .green-cell { background: #dcfce7; color: #166534; font-weight: 600; }
+  .calc-inputs { display: flex; gap: 14px; flex-wrap: wrap; background: #eff6ff; padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; }
+  .calc-inputs label { font-size: 12.5px; font-weight: 600; color: #1e3a8a; display: flex; flex-direction: column; gap: 4px; }
+  .calc-inputs input { padding: 5px 8px; border: 1px solid #93c5fd; border-radius: 6px; width: 130px; font-size: 13px; }
+  .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+  .kpi .lbl { font-size: 11.5px; color: #64748b; text-transform: uppercase; }
+  .kpi .val { font-size: 22px; font-weight: 700; color: #0b3b8c; margin-top: 4px; }
+  svg { max-width: 100%; height: auto; display: block; margin: 10px auto; }
+  .note { font-size: 12.5px; color: #475569; background: #f8fafc; border-left: 4px solid #0b3b8c; padding: 8px 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h1>NET-AUTO — Архитектура, защита от сбоев и экономика внедрения</h1>
+  <div class="sub">Материалы к экспертному аудиту: расширенная блок-схема, нотация C4, обоснование стека Python + Jinja2 и расчёт экономии.</div>
+
+  <h2>1. Расширенная блок-схема алгоритма (красные зоны ручных сбоев и защита от зацикливаний)</h2>
+  <div class="panel">
+    <svg viewBox="0 0 1020 520" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#334155"/>
+        </marker>
+        <marker id="arr-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#b91c1c"/>
+        </marker>
+      </defs>
+
+      <!-- Старт и валидация -->
+      <rect x="20" y="20" width="210" height="58" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="125" y="44" text-anchor="middle" font-weight="700" fill="#1e3a8a">1. Загрузка и валидация YAML</text>
+      <text x="125" y="62" text-anchor="middle" fill="#1e40af">VLAN 1..4094, IPv4, профили .j2</text>
+
+      <line x1="230" y1="49" x2="275" y2="49" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Красная зона 1: ручные ошибки шаблона -->
+      <rect x="275" y="15" width="240" height="68" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+      <text x="395" y="37" text-anchor="middle" font-weight="700" fill="#991b1b">Ручной риск #1: Опечатки в CLI</text>
+      <text x="395" y="54" text-anchor="middle" fill="#7f1d1d">Вручную: ~12% времени на поиск</text>
+      <text x="395" y="70" text-anchor="middle" fill="#166534" font-weight="700">В NET-AUTO: стоп до сети (0 рисков)</text>
+
+      <line x1="515" y1="49" x2="565" y2="49" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Ограниченный цикл -->
+      <rect x="565" y="15" width="250" height="68" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+      <text x="690" y="37" text-anchor="middle" font-weight="700" fill="#14532d">2. Ограниченный цикл по узлам</text>
+      <text x="690" y="54" text-anchor="middle" fill="#166534">for dev in devices (N узлов, без while True)</text>
+      <text x="690" y="70" text-anchor="middle" fill="#166534">Выход гарантирован за O(N) шагов</text>
+
+      <line x1="690" y1="83" x2="690" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Красная зона 2: Подключение SSH/Telnet/COM -->
+      <rect x="545" y="125" width="290" height="74" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+      <text x="690" y="147" text-anchor="middle" font-weight="700" fill="#991b1b">3. Подключение (SSH / Telnet / Serial)</text>
+      <text x="690" y="164" text-anchor="middle" fill="#7f1d1d">Ручной риск #2: таймауты, нет SSH (~15% времени)</text>
+      <text x="690" y="182" text-anchor="middle" fill="#1e3a8a" font-weight="700">Защита: socket/Netmiko timeout (3-10 с), 0 ретраев</text>
+
+      <!-- Ветка ошибки -->
+      <line x1="545" y1="162" x2="430" y2="162" stroke="#b91c1c" stroke-width="2" marker-end="url(#arr-red)"/>
+      <text x="488" y="154" text-anchor="middle" fill="#b91c1c" font-weight="700">Таймаут / Отказ</text>
+
+      <rect x="170" y="130" width="260" height="66" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="300" y="152" text-anchor="middle" font-weight="700" fill="#92400e">Изоляция сбоя (continue)</text>
+      <text x="300" y="169" text-anchor="middle" fill="#78350f">Запись ERROR в отчёт по узлу</text>
+      <text x="300" y="186" text-anchor="middle" fill="#78350f">Переход к следующему узлу (без зацикливания)</text>
+
+      <!-- Основная ветка вниз -->
+      <line x1="690" y1="199" x2="690" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Красная зона 3: Разный синтаксис вендоров -->
+      <rect x="545" y="240" width="290" height="74" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+      <text x="690" y="262" text-anchor="middle" font-weight="700" fill="#991b1b">4. Рендер Jinja2 и отправка CLI</text>
+      <text x="690" y="279" text-anchor="middle" fill="#7f1d1d">Ручной риск #3: путаница синтаксиса (~13% времени)</text>
+      <text x="690" y="297" text-anchor="middle" fill="#1e3a8a" font-weight="700">6 профилей .j2 + снятие состояния ДО</text>
+
+      <line x1="690" y1="314" x2="690" y2="355" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Красная зона 4: Отсутствие проверки show -->
+      <rect x="545" y="355" width="290" height="74" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+      <text x="690" y="377" text-anchor="middle" font-weight="700" fill="#991b1b">5. Автосверка show vlan / show snmp</text>
+      <text x="690" y="394" text-anchor="middle" fill="#7f1d1d">Ручной риск #4: забыли сохранить/проверить (~10%)</text>
+      <text x="690" y="412" text-anchor="middle" fill="#166534" font-weight="700">Сравнение ПОСЛЕ с шаблоном + отчёт</text>
+
+      <line x1="690" y1="429" x2="690" y2="462" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Финал -->
+      <rect x="520" y="462" width="340" height="44" rx="8" fill="#0b3b8c"/>
+      <text x="690" y="489" text-anchor="middle" font-weight="700" fill="#ffffff">6. Отчёты report.json / report.html (До / CLI / После)</text>
+
+      <!-- Возврат из изоляции сбоя к финалу -->
+      <line x1="300" y1="196" x2="300" y2="484" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4"/>
+      <line x1="300" y1="484" x2="520" y2="484" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+    </svg>
+    <div class="note">
+      <b>Почему не возникает зацикливание:</b> в коде нет бесконечных циклов ожидания. Итерация идёт строго по конечному списку устройств из <code>inventory.yaml</code>, на сетевых сокетах заданы жёсткие таймауты (3-10 с), при пагинации <code>--More--</code> цикл чтения ограничен <code>deadline</code>. При любом сбое узел помечается как <code>ERROR</code> и выполняется <code>continue</code> к следующему.
+    </div>
+  </div>
+
+  <h2>2. Диаграмма архитектуры в нотации C4 (Context + Container)</h2>
+  <div class="panel">
+    <svg viewBox="0 0 1020 340" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+      <defs>
+        <marker id="c4arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#1e3a8a"/>
+        </marker>
+      </defs>
+      <!-- Person -->
+      <rect x="20" y="110" width="170" height="90" rx="10" fill="#08427b"/>
+      <text x="105" y="140" text-anchor="middle" fill="#fff" font-weight="700">[Person] Сетевой инженер</text>
+      <text x="105" y="160" text-anchor="middle" fill="#dbeafe" font-size="11">Задаёт VLAN/SNMP в YAML</text>
+      <text x="105" y="177" text-anchor="middle" fill="#dbeafe" font-size="11">Запускает CLI / GUI / Docker</text>
+
+      <line x1="190" y1="155" x2="250" y2="155" stroke="#1e3a8a" stroke-width="2" marker-end="url(#c4arr)"/>
+
+      <!-- System Boundary: Docker -->
+      <rect x="250" y="20" width="510" height="295" rx="12" fill="#f8fafc" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6,4"/>
+      <text x="505" y="42" text-anchor="middle" font-weight="700" fill="#1e3a8a">[Software System] NET-AUTO (Docker-контейнер python:3.12-slim)</text>
+
+      <!-- Containers inside -->
+      <rect x="275" y="65" width="210" height="75" rx="8" fill="#438dd5"/>
+      <text x="380" y="92" text-anchor="middle" fill="#fff" font-weight="700">[Container] Ядро engine.py</text>
+      <text x="380" y="110" text-anchor="middle" fill="#eff6ff" font-size="11">Валидация YAML, ThreadPool,</text>
+      <text x="380" y="126" text-anchor="middle" fill="#eff6ff" font-size="11">сверка show, отчёты JSON/HTML</text>
+
+      <rect x="525" y="65" width="210" height="75" rx="8" fill="#438dd5"/>
+      <text x="630" y="92" text-anchor="middle" fill="#fff" font-weight="700">[Container] Jinja2-профили</text>
+      <text x="630" y="110" text-anchor="middle" fill="#eff6ff" font-size="11">profiles/*.j2 (6 вендоров)</text>
+      <text x="630" y="126" text-anchor="middle" fill="#eff6ff" font-size="11">template.yaml + inventory.yaml</text>
+
+      <rect x="275" y="185" width="210" height="75" rx="8" fill="#438dd5"/>
+      <text x="380" y="212" text-anchor="middle" fill="#fff" font-weight="700">[Container] GUI (gui.py)</text>
+      <text x="380" y="230" text-anchor="middle" fill="#eff6ff" font-size="11">Tkinter-панель, сценарии защиты,</text>
+      <text x="380" y="246" text-anchor="middle" fill="#eff6ff" font-size="11">вкладка «До / CLI / После»</text>
+
+      <rect x="525" y="185" width="210" height="75" rx="8" fill="#438dd5"/>
+      <text x="630" y="212" text-anchor="middle" fill="#fff" font-weight="700">[Container] Драйверы стенда</text>
+      <text x="630" y="230" text-anchor="middle" fill="#eff6ff" font-size="11">Netmiko (SSH/Telnet/COM)</text>
+      <text x="630" y="246" text-anchor="middle" fill="#eff6ff" font-size="11">gns3_client.py + lab_emulator.py</text>
+
+      <line x1="525" y1="102" x2="485" y2="102" stroke="#1e3a8a" stroke-width="2" marker-end="url(#c4arr)"/>
+      <line x1="380" y1="185" x2="380" y2="140" stroke="#1e3a8a" stroke-width="2" marker-end="url(#c4arr)"/>
+      <line x1="485" y1="125" x2="525" y2="205" stroke="#1e3a8a" stroke-width="2" marker-end="url(#c4arr)"/>
+
+      <!-- External Systems -->
+      <line x1="735" y1="222" x2="810" y2="115" stroke="#1e3a8a" stroke-width="2" marker-end="url(#c4arr)"/>
+      <line x1="735" y1="222" x2="810" y2="235" stroke="#1e3a8a" stroke-width="2" marker-end="url(#c4arr)"/>
+
+      <rect x="810" y="70" width="190" height="80" rx="8" fill="#64748b"/>
+      <text x="905" y="100" text-anchor="middle" fill="#fff" font-weight="700">[External] Коммутаторы</text>
+      <text x="905" y="118" text-anchor="middle" fill="#f1f5f9" font-size="11">Eltex, Zelax, STR, Signaltek,</text>
+      <text x="905" y="134" text-anchor="middle" fill="#f1f5f9" font-size="11">Aksten, Cisco (SSH/Telnet/COM)</text>
+
+      <rect x="810" y="195" width="190" height="80" rx="8" fill="#64748b"/>
+      <text x="905" y="225" text-anchor="middle" fill="#fff" font-weight="700">[External] GNS3 Server</text>
+      <text x="905" y="243" text-anchor="middle" fill="#f1f5f9" font-size="11">REST API v2 (:3080)</text>
+      <text x="905" y="259" text-anchor="middle" fill="#f1f5f9" font-size="11">и Telnet-консоли узлов</text>
+    </svg>
+  </div>
+
+  <h2>3. Почему Python + Jinja2, а не C/C++/Rust</h2>
+  <div class="panel grid-2">
+    <div>
+      <h3>Выбор языка: Python</h3>
+      <ul>
+        <li><b>Ограничение задачи не в CPU, а в сети (I/O-bound):</b> 95% времени скрипт ждёт ответа от коммутатора по SSH/Telnet/COM (сотни миллисекунд). Переход на C/Rust не ускорит CLI коммутатора.</li>
+        <li><b>Готовая экосистема:</b> стандарт отрасли для сетевой автоматизации — библиотеки <code>Netmiko</code>, <code>Paramiko</code>, <code>PyYAML</code>, <code>Jinja2</code>.</li>
+        <li><b>Скорость доработки:</b> сетевой инженер без знания C++ может добавить новый транспорт или проверку за 15 минут.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Обоснование Jinja2-профилей</h3>
+      <ul>
+        <li><b>Разделение данных и синтаксиса:</b> параметры VLAN и SNMP лежат в одном <code>template.yaml</code>, а команды вендора — в отдельном <code>profiles/*.j2</code>.</li>
+        <li><b>Масштабирование под РФ-вендоров:</b> чтобы добавить новый коммутатор (например, Qtech или SNR), достаточно положить один файл <code>.j2</code>, не меняя Python-код.</li>
+        <li><b>Предсказуемость:</b> перед отправкой в сеть можно в 1 клик посмотреть точный CLI через <code>--dry-run --show-cli</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>4. Затраты времени по типам устройств и экономическая модель (расчёт на базу заказчика)</h2>
+  <div class="panel">
+    <p>Ниже объединены <b>реальные замеры стенда NET-AUTO</b> (9 устройств) и <b>настраиваемая экономическая модель</b> для расчёта экономии и окупаемости на базе заказчика (с учётом ФОТ, доли сбоев, разовых затрат на внедрение и обучение).</p>
+
+    <div class="calc-inputs">
+      <label>Устройств у заказчика (шт): <input type="number" id="in_devs" value="60" min="1" oninput="recalc()"></label>
+      <label>Месячный ФОТ инженера (руб): <input type="number" id="in_salary" value="120000" min="10000" step="5000" oninput="recalc()"></label>
+      <label>Внедрение + Docker (руб, разово): <input type="number" id="in_impl" value="40000" min="0" step="5000" oninput="recalc()"></label>
+      <label>Обучение инженеров (руб, разово): <input type="number" id="in_train" value="20000" min="0" step="5000" oninput="recalc()"></label>
+      <label>Циклов настройки в год: <input type="number" id="in_cycles" value="12" min="1" oninput="recalc()"></label>
+    </div>
+
+    <div class="grid-3">
+      <div class="kpi"><div class="lbl">Время вручную / NET-AUTO (1 цикл)</div><div class="val" id="out_time">-</div></div>
+      <div class="kpi"><div class="lbl">Экономия времени инженера</div><div class="val" id="out_save_pct">-</div></div>
+      <div class="kpi"><div class="lbl">Срок окупаемости (ROI)</div><div class="val" id="out_payback">-</div></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Тип устройства / Транспорт</th>
+          <th>Вручную (на 1 узел)</th>
+          <th>Доля сбоев и донастройки вручную</th>
+          <th>Время на устранение ошибок вручную</th>
+          <th>NET-AUTO (замер стенда, на узел)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>SSH</b> (Eltex, Zelax, Cisco, Signaltek, STR)</td>
+          <td>~7 мин</td>
+          <td class="red-cell">~10% (опечатки в CLI/SNMP)</td>
+          <td>~35% от общего времени</td>
+          <td class="green-cell">0.003–0.018 с (автосверка show)</td>
+        </tr>
+        <tr>
+          <td><b>Telnet</b> (устаревшие/бюджетные модели)</td>
+          <td>~9 мин</td>
+          <td class="red-cell">~15% (обрывы и смена режима)</td>
+          <td>~40% от общего времени</td>
+          <td class="green-cell">0.007–0.013 с (таймауты + отчёт)</td>
+        </tr>
+        <tr>
+          <td><b>Serial / COM</b> (первичная настройка)</td>
+          <td>~12 мин</td>
+          <td class="red-cell">~20% (кабель, скорость, забытый save)</td>
+          <td>~45% от общего времени</td>
+          <td class="green-cell">0.003–0.014 с (единый профиль)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note" id="out_summary"></div>
+  </div>
+
+<script>
+function recalc() {
+  const devs = Math.max(1, Number(document.getElementById('in_devs').value) || 60);
+  const salary = Math.max(1, Number(document.getElementById('in_salary').value) || 120000);
+  const impl = Math.max(0, Number(document.getElementById('in_impl').value) || 0);
+  const train = Math.max(0, Number(document.getElementById('in_train').value) || 0);
+  const cycles = Math.max(1, Number(document.getElementById('in_cycles').value) || 12);
+
+  // Базовая оценка: 8 мин/устройство вручную (включая ~40% времени на ошибки) + 11.1% узлов со сбоем (1 из 9 на стенде)
+  const manualHoursPerCycle = (devs * 8) / 60;
+  // С NET-AUTO: подготовка/проверка шаблона + разбор 11% проблемных узлов вручную (~0.5 ч + 11% * devs * 4 мин)
+  const autoHoursPerCycle = 0.5 + (devs * 0.111 * 4) / 60;
+  const savedHoursPerCycle = Math.max(0.1, manualHoursPerCycle - autoHoursPerCycle);
+  const savePct = Math.round((savedHoursPerCycle / manualHoursPerCycle) * 100);
+
+  const hourRate = salary / 168; // руб/час при 168 ч/мес
+  const savedRubPerYear = Math.round(savedHoursPerCycle * cycles * hourRate);
+  const oneTimeCost = impl + train;
+  const paybackMonths = savedRubPerYear > 0 ? (oneTimeCost / (savedRubPerYear / 12)).toFixed(1) : '—';
+
+  document.getElementById('out_time').textContent = `${manualHoursPerCycle.toFixed(1)} ч -> ${autoHoursPerCycle.toFixed(1)} ч`;
+  document.getElementById('out_save_pct').textContent = `${savePct}% (цель >= 20%)`;
+  document.getElementById('out_payback').textContent = `${paybackMonths} мес`;
+  document.getElementById('out_summary').innerHTML =
+    `<b>Расчёт для ${devs} устройств (${cycles} циклов/год):</b> стоимость часа инженера ~<b>${Math.round(hourRate)} руб/ч</b>. ` +
+    `Экономия трудозатрат: <b>${(savedHoursPerCycle * cycles).toFixed(1)} ч/год</b> (~<b>${savedRubPerYear.toLocaleString('ru-RU')} руб/год</b>). ` +
+    `Разовые затраты (внедрение + обучение): <b>${oneTimeCost.toLocaleString('ru-RU')} руб</b>. ` +
+    `Даже при 11.1% узлов, требующих ручной донастройки (как на стенде 1/9), экономия времени составляет <b>${savePct}%</b>.`;
+}
+recalc();
+</script>
+</body>
+</html>

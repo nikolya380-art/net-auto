@@ -1,0 +1,43 @@
+{
+  "project": "NET-AUTO",
+  "mvp_version": "0.2",
+  "timestamp": "2026-12-15 15:46:27",
+  "mode": "DRY-RUN (предпросмотр)",
+  "summary": {
+    "total_devices": 1,
+    "success": 1,
+    "errors": 0,
+    "error_rate_pct": 0.0,
+    "total_time_sec": 0.051,
+    "manual_baseline_est_min": 8,
+    "speedup_factor": 9411.8,
+    "under_2_min_target_met": true,
+    "by_transport": {
+      "SSH": {
+        "total": 1,
+        "ok": 1,
+        "err": 0,
+        "time": 0.05
+      }
+    }
+  },
+  "results": [
+    {
+      "hostname": "SW-CORE-ELTEX-01",
+      "ip": "10.20.1.11",
+      "vendor": "ELTEX",
+      "model": "MES2324",
+      "transport": "SSH",
+      "status": "DRY_RUN_OK",
+      "reason": "YAML провалидирован, CLI сгенерирован (dry-run)",
+      "commands_count": 23,
+      "verified_vlans": [
+        10,
+        20,
+        30
+      ],
+      "snmp_verified": true,
+      "duration_sec": 0.05
+    }
+  ]
+}

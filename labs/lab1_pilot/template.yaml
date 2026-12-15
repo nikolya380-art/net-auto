@@ -1,0 +1,13 @@
+# Лаба 1: Пилотный шаблон (безопасный тест на 1 узле)
+vlans:
+  - id: 10
+    name: USERS_ACCESS
+  - id: 20
+    name: MANAGEMENT
+
+snmp:
+  community_ro: "vish_rut_pilot_ro"
+  version: "v2c"
+  trap_server: "10.20.0.100"
+  location: "RUT-MIIT_Pilot_Rack"
+  contact: "netops@rut-miit.ru"

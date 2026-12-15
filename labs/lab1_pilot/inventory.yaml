@@ -1,0 +1,9 @@
+# Лаба 1: 1 пилотный коммутатор Eltex
+devices:
+  - hostname: "SW-CORE-ELTEX-01"
+    ip: "10.20.1.11"
+    vendor: "eltex"
+    model: "MES2324"
+    transport: "ssh"
+    port: 22
+    simulate_offline: false

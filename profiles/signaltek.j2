@@ -1,0 +1,10 @@
+configure terminal
+{% for v in vlans %}vlan {{ v.id }}
+ name {{ v.name }}
+ exit
+{% endfor %}snmp-server community {{ snmp.community_ro }} ro
+snmp-server host {{ snmp.trap_server }} version 2c {{ snmp.community_ro }}
+snmp-server location {{ snmp.location }}
+snmp-server contact {{ snmp.contact }}
+end
+write memory

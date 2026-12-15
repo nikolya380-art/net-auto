@@ -1,0 +1,74 @@
+# Список целевых коммутаторов (стенд из 9 устройств разных вендоров и транспортов)
+devices:
+  - hostname: "SW-CORE-ELTEX-01"
+    ip: "10.20.1.11"
+    vendor: "eltex"
+    model: "MES2324"
+    transport: "ssh"
+    port: 22
+    simulate_offline: false
+
+  - hostname: "SW-DIST-ZELAX-02"
+    ip: "10.20.1.12"
+    vendor: "zelax"
+    model: "MM-204"
+    transport: "ssh"
+    port: 22
+    simulate_offline: false
+
+  - hostname: "SW-ACC-STR-03"
+    ip: "10.20.1.13"
+    vendor: "str"
+    model: "STR-L2-24G"
+    transport: "telnet"
+    port: 23
+    simulate_offline: false
+
+  - hostname: "SW-LAB-AKSTEN-04"
+    ip: "10.20.1.14"
+    vendor: "aksten"
+    model: "Aksten-SW24"
+    transport: "ssh"
+    port: 22
+    simulate_offline: true  # Имитация недоступного узла для проверки отказоустойчивости
+
+  - hostname: "SW-EDGE-CISCO-05"
+    ip: "10.20.1.15"
+    vendor: "cisco"
+    model: "Catalyst 2960"
+    transport: "ssh"
+    port: 22
+    simulate_offline: false
+
+  - hostname: "SW-ACC-SIGNALTEK-06"
+    ip: "10.20.1.16"
+    vendor: "signaltek"
+    model: "SG-2428P"
+    transport: "ssh"
+    port: 22
+    simulate_offline: false
+
+  - hostname: "SW-ACC-ELTEX-07"
+    ip: "10.20.1.17"
+    vendor: "eltex"
+    model: "MES2308"
+    transport: "telnet"
+    port: 23
+    simulate_offline: false
+
+  - hostname: "SW-BRANCH-ZELAX-08"
+    ip: "10.20.1.18"
+    vendor: "zelax"
+    model: "MM-208"
+    transport: "serial"
+    port: 9600
+    serial_port: "COM3"
+    simulate_offline: false
+
+  - hostname: "SW-EDGE-STR-09"
+    ip: "10.20.1.19"
+    vendor: "str"
+    model: "STR-L2-48G"
+    transport: "ssh"
+    port: 22
+    simulate_offline: false

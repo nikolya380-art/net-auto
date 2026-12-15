@@ -1,0 +1,12 @@
+services:
+  net-auto:
+    build: .
+    container_name: net-auto-mvp
+    network_mode: host
+    volumes:
+      - ./template.yaml:/app/template.yaml:ro
+      - ./inventory.yaml:/app/inventory.yaml:ro
+      - ./profiles:/app/profiles:ro
+      - ./report.json:/app/report.json
+      - ./report.html:/app/report.html
+    command: ["--mode", "lab", "--show-cli"]

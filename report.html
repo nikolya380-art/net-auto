@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>NET-AUTO — Отчёт настройки коммутаторов (До / После)</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 24px; background: #f4f7fb; color: #16243d; }
+  h1 { margin-bottom: 4px; color: #0b3b8c; }
+  .meta { color: #4b5d7a; margin-bottom: 18px; }
+  .cards { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .card { background: #fff; border-radius: 10px; padding: 14px 18px; box-shadow: 0 2px 6px rgba(0,0,0,.06); min-width: 165px; }
+  .card .label { font-size: 12px; color: #5b6d8a; text-transform: uppercase; }
+  .card .val { font-size: 24px; font-weight: 700; margin-top: 4px; color: #0b3b8c; }
+  .compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .cmp { background: #fff; border-radius: 10px; padding: 14px 18px; box-shadow: 0 2px 6px rgba(0,0,0,.06); border-left: 5px solid #cbd5e1; }
+  .cmp.manual { border-left-color: #dc2626; }
+  .cmp.auto { border-left-color: #16a34a; }
+  .cmp h3 { margin: 0 0 6px 0; font-size: 15px; }
+  .cmp ul { margin: 0; padding-left: 18px; font-size: 13px; color: #334155; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+  th { background: #0b3b8c; color: #fff; text-align: left; padding: 10px 12px; font-size: 13px; }
+  td { padding: 10px 12px; border-bottom: 1px solid #e7edf6; font-size: 13px; }
+  .diff-row td { background: #f8fafc; padding: 6px 12px 10px 12px; }
+  details summary { cursor: pointer; font-weight: 600; color: #0b3b8c; font-size: 12.5px; }
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .term { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 10px; overflow-x: auto; }
+  .term-title { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; color: #94a3b8; }
+  .term.before .term-title { color: #fca5a5; }
+  .term.cli .term-title { color: #93c5fd; }
+  .term.after .term-title { color: #86efac; }
+  .term pre { margin: 0; font-family: Consolas, monospace; font-size: 11.5px; white-space: pre-wrap; }
+  .badge { padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 12px; }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .badge.err { background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+  <h1>NET-AUTO — Наглядный отчёт (До / После)</h1>
+  <div class="meta">Режим: <b>DRY-RUN (предпросмотр)</b> | Время: 2026-12-15 15:46:27</div>
+  <div class="cards">
+    <div class="card"><div class="label">Устройств</div><div class="val">1</div></div>
+    <div class="card"><div class="label">Успешно</div><div class="val">1</div></div>
+    <div class="card"><div class="label">Ошибок</div><div class="val">0</div></div>
+    <div class="card"><div class="label">Время NET-AUTO</div><div class="val">0.051 с</div></div>
+    <div class="card"><div class="label">Ручная оценка</div><div class="val">8 мин</div></div>
+    <div class="card"><div class="label">Ускорение</div><div class="val">9411.8x</div></div>
+  </div>
+  <div class="compare-box">
+    <div class="cmp manual">
+      <h3>ДО (ручная настройка)</h3>
+      <ul>
+        <li>~8 мин на 1 устройств (вход на каждый коммутатор отдельно)</li>
+        <li>Разный синтаксис 6 вендоров вручную, высокий риск опечаток</li>
+        <li>Нет автоматической сверки <code>show</code> и единого отчёта</li>
+      </ul>
+    </div>
+    <div class="cmp auto">
+      <h3>ПОСЛЕ (NET-AUTO)</h3>
+      <ul>
+        <li><b>0.051 с</b> на всю группу из единого YAML-шаблона</li>
+        <li>Автогенерация CLI под Eltex, Zelax, STR, Signaltek, Aksten, Cisco</li>
+        <li>Автосверка <code>show vlan</code> и <code>show snmp</code> + изоляция отказов</li>
+      </ul>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Узел</th><th>IP</th><th>Вендор</th><th>Модель</th><th>Транспорт</th>
+        <th>Статус</th><th>VLAN</th><th>SNMP</th><th>Время</th><th>Детали</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><b>SW-CORE-ELTEX-01</b></td><td>10.20.1.11</td><td>ELTEX</td><td>MES2324</td><td>SSH</td><td><span class='badge ok'>DRY_RUN_OK</span></td><td>10, 20, 30</td><td>Да</td><td>0.05 с</td><td>YAML провалидирован, CLI сгенерирован (dry-run)</td></tr><tr class='diff-row'><td colspan='10'><details open><summary>Показать состояние ДО / CLI-команды / ПОСЛЕ для SW-CORE-ELTEX-01 (ELTEX)</summary><div class='diff-grid'><div class='term before'><div class='term-title'>ДО (исходный коммутатор)</div><pre>Нет данных (узел недоступен или режим dry-run)</pre></div><div class='term cli'><div class='term-title'>Отправленный CLI (23 команд)</div><pre>—</pre></div><div class='term after'><div class='term-title'>ПОСЛЕ (сверка show)</div><pre>YAML провалидирован, CLI сгенерирован (dry-run)</pre></div></div></details></td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

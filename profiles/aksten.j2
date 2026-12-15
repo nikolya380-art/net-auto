@@ -1,0 +1,7 @@
+config
+{% for v in vlans %}create vlan {{ v.name }} tag {{ v.id }}
+{% endfor %}enable snmp
+create snmp community {{ snmp.community_ro }} view CommunityView read_only
+create snmp host {{ snmp.trap_server }} v2c {{ snmp.community_ro }}
+config snmp system_location {{ snmp.location }}
+save
